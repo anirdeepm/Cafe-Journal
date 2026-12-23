@@ -1,0 +1,6 @@
+/* Route A, working name "Any Good?". Proposal only, not approved. Same variables as theme.css. */
+:root {
+ --paper:#ffffff; --surface:#ffffff; --ink:#17150f; --muted:#5c5747;
+ --accent:#17150f; --on-accent:#ffd21f; --wash:#ffd21f; --line:#cfcabb; --attention:#b3160e;
+ --radius:4px; --control:4px; --body:system-ui,sans-serif; --display:"Bricolage Grotesque ExtraBold","Bricolage Grotesque","Arial Black",system-ui,sans-serif;
+}

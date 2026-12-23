@@ -1,0 +1,8 @@
+/* Punchcard colours with Any Good? type. Font licence: fonts/OFL.txt */
+@font-face{font-family:"Bricolage Grotesque";src:url("fonts/BricolageGrotesque.ttf") format("truetype");font-weight:200 800;font-display:swap}
+:root {
+ --paper:#f6f7fc; --surface:#fff; --ink:#17215c; --muted:#4b5280;
+ --accent:#2637a6; --on-accent:#fff; --wash:#ffc2d3; --line:#c9cde2; --attention:#a81832;
+ --radius:10px; --control:8px; --body:system-ui,sans-serif;
+ --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif; --display-weight:800;
+}

@@ -1,0 +1,6 @@
+/* Route C, working name "Punchcard". Proposal only, not approved. Same variables as theme.css. */
+:root {
+ --paper:#f6f7fc; --surface:#ffffff; --ink:#17215c; --muted:#4b5280;
+ --accent:#2637a6; --on-accent:#ffffff; --wash:#ffc2d3; --line:#c9cde2; --attention:#a81832;
+ --radius:10px; --control:8px; --body:system-ui,sans-serif; --display:"PTSans-NarrowBold","PT Sans Narrow","Arial Narrow",system-ui,sans-serif;
+}

@@ -1,0 +1,5 @@
+*.md
+brand/
+tests/
+supabase/
+.git/

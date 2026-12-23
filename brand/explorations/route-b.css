@@ -1,0 +1,6 @@
+/* Route B, working name "Usual Table". Proposal only, not approved. Same variables as theme.css. */
+:root {
+ --paper:#f3f5f4; --surface:#ffffff; --ink:#231a18; --muted:#635856;
+ --accent:#98321f; --on-accent:#ffffff; --wash:#f0d9d3; --line:#d3cfcd; --attention:var(--ink);
+ --radius:28px; --control:23px; --body:"PT Sans","Trebuchet MS",system-ui,sans-serif; --display:"PTSans-Bold","PT Sans","Trebuchet MS",system-ui,sans-serif;
+}

@@ -1,0 +1,5 @@
+:root {
+ --paper:#faf9f5; --surface:#fff; --ink:#202722; --muted:#60665f;
+ --accent:#214d40; --on-accent:#fff; --wash:#e3ece4; --line:#d6dad3; --attention:var(--ink);
+ --radius:18px; --control:12px; --body:system-ui,sans-serif; --display:Georgia,serif;
+}
