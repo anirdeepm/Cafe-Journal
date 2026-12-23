@@ -93,8 +93,8 @@ Date / phase / decisions / files changed / checks passed and failed / open quest
 
 **Files changed** links.js, config.js, supabase/migrations/, SUPABASE.md, .gitignore, .vercelignore (all new), app.js, index.html, STATUS.md.
 
-**Checks** 22 share-link checks against the real SQL in a local Postgres engine (PGlite) with a stand-in for Supabase's API, plus the 66 existing browser checks. Not yet run against a hosted Supabase project.
+**Checks** 22 share-link checks against the real SQL in a local Postgres engine (PGlite) with a stand-in for Supabase's API, plus the 66 existing browser checks. Then on the live site with the hosted project: create, open in a separate browser, edit and stop sharing all passed, and direct table reads were refused.
 
-**Next action** Create the Supabase project, run the SQL, fill in config.js, deploy, then open a link on a second phone.
+**Next action** Push to GitHub once the user supplies a repository, then share a card and a link from a real phone.
 
-**Deployed** https://any-good-journal.vercel.app (Vercel project any-good-journal). Loads publicly over HTTPS; five fallback checks pass there; project notes and local settings files are not served. Share links are hidden until config.js is filled in. The code is committed locally on `main`; no GitHub remote yet. Deploy with `npx vercel deploy --prod`.
+**Deployed** https://any-good-journal.vercel.app (Vercel project any-good-journal). Loads publicly over HTTPS; five fallback checks pass there; project notes and local settings files are not served. Share links are on: config.js holds the project's public URL and publishable key. The code is committed locally on `main`; no GitHub remote yet. Deploy with `npx vercel deploy --prod`.
