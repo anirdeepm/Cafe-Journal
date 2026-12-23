@@ -96,3 +96,5 @@ Date / phase / decisions / files changed / checks passed and failed / open quest
 **Checks** 22 share-link checks against the real SQL in a local Postgres engine (PGlite) with a stand-in for Supabase's API, plus the 66 existing browser checks. Not yet run against a hosted Supabase project.
 
 **Next action** Create the Supabase project, run the SQL, fill in config.js, deploy, then open a link on a second phone.
+
+**Deployed** https://any-good-journal.vercel.app (Vercel project any-good-journal). Loads publicly over HTTPS; five fallback checks pass there; project notes and local settings files are not served. Share links are hidden until config.js is filled in. The code is committed locally on `main`; no GitHub remote yet. Deploy with `npx vercel deploy --prod`.
