@@ -95,6 +95,6 @@ Date / phase / decisions / files changed / checks passed and failed / open quest
 
 **Checks** 22 share-link checks against the real SQL in a local Postgres engine (PGlite) with a stand-in for Supabase's API, plus the 66 existing browser checks. Then on the live site with the hosted project: create, open in a separate browser, edit and stop sharing all passed, and direct table reads were refused.
 
-**Next action** Push to GitHub once the user supplies a repository, then share a card and a link from a real phone.
+**Next action** Share a card and a link from a real phone.
 
-**Deployed** https://any-good-journal.vercel.app (Vercel project any-good-journal). Loads publicly over HTTPS; five fallback checks pass there; project notes and local settings files are not served. Share links are on: config.js holds the project's public URL and publishable key. The code is committed locally on `main`; no GitHub remote yet. Deploy with `npx vercel deploy --prod`.
+**Deployed** https://any-good-journal.vercel.app (Vercel project any-good-journal). Loads publicly over HTTPS; five fallback checks pass there; project notes and local settings files are not served. Share links are on: config.js holds the project's public URL and publishable key. Code: https://github.com/anirdeepm/Cafe-Journal (public, branch `main`). Pushing does not deploy. Deploy with `npx vercel deploy --prod`.
