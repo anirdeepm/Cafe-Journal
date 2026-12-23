@@ -1,8 +1,25 @@
-/* Punchcard colours with Any Good? type. Font licence: fonts/OFL.txt */
-@font-face{font-family:"Bricolage Grotesque";src:url("fonts/BricolageGrotesque.ttf") format("truetype");font-weight:200 800;font-display:swap}
-:root {
- --paper:#f6f7fc; --surface:#fff; --ink:#17215c; --muted:#4b5280;
- --accent:#2637a6; --on-accent:#fff; --wash:#ffc2d3; --line:#c9cde2; --attention:#a81832;
- --radius:10px; --control:8px; --body:system-ui,sans-serif;
- --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif; --display-weight:800;
+/* Visual tokens only. Values come from the brand kit's system/tokens.json.
+   Font licences: assets/fonts/*-LICENSE.txt */
+@font-face{font-family:Big;src:url(assets/fonts/archivo-black-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Bubble;src:url(assets/fonts/lilita-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:DM;src:url(assets/fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:DM;src:url(assets/fonts/dm-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+ /* Colour */
+ --ink:#151319; --paper:#fff; --muted:#565463; --subtle:#f2f1f6; --line:#dad9e2;
+ --iris:#ddd9ff; --focus:#5633cc; --attention:#a62532; --caution:#fff2ca; --backdrop:#eae9f0;
+ --lip:#a99bff; --lip-soft:#cfc9f2; --lip-mint:#afffe0;
+ --foil:linear-gradient(120deg,#c0a0ff,#fff,#8ff8ef,#ffbbfa,#ffffb0,#b2e4ff);
+ /* Type */
+ --celebrate:Bubble,"Arial Rounded MT Bold",system-ui,sans-serif;
+ --title:Big,"Arial Black",system-ui,sans-serif;
+ --body:DM,system-ui,sans-serif;
+ /* Space, shape */
+ --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s7:32px;
+ --r-control:18px; --r-card:22px; --r-pill:999px;
+ /* Elevation */
+ --lift-1:0 2px 6px #29203720; --lift-2:0 2px 10px #39234717; --lift-3:0 16px 23px -9px #261b4d55,0 2px 3px #261b4d22;
+ /* Motion */
+ --t-press:120ms; --t-pop:320ms; --t-hop:610ms; --t-shine:1500ms; --t-idle:3000ms;
+ --ease:cubic-bezier(.2,.8,.3,1); --spring:cubic-bezier(.3,1.7,.5,1);
 }

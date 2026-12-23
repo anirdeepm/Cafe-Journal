@@ -1,120 +1,197 @@
-const main=document.querySelector('main'), notice=document.querySelector('#notice')
+const $=s=>document.querySelector(s)
+const app=$('#app'),main=$('main'),topBar=$('#top'),notice=$('#notice'),actions=$('#actions'),tabs=$('#tabs')
 const questions=[
- {field:'taste',ask:'How was the coffee or food?',label:'Taste',options:{okay:'Okay',good:'Good',excellent:'Excellent'},say:{okay:'Tastes okay.',good:'Tastes good.',excellent:'Tastes excellent.'}},
- {field:'atmosphere',ask:'How did it feel?',label:'Atmosphere',options:{quiet:'Quiet',buzzing:'Buzzing',loud:'Loud'},say:{quiet:'Quiet.',buzzing:'Buzzing.',loud:'Loud.'}},
- {field:'purpose',ask:'Best for what?',label:'Best for',options:{work:'Work',social:'Catching up',both:'Both'},say:{work:'Best for work.',social:'Best for catching up.',both:'Work or catching up.'}},
- {field:'returnIntent',ask:'Would you go back?',label:'Return visit',options:{no:'No',maybe:'Maybe',yes:'Definitely'},say:{no:'Wouldn’t go back.',maybe:'Maybe again.',yes:'Definitely again.'}}]
+ {field:'taste',ask:'How was the coffee or food?',label:'Taste',options:{okay:'Okay',good:'Good',excellent:'Excellent'},remark:{okay:'Okay is allowed.',good:'Good. Noted.',excellent:'Ooh. Underlined.'}},
+ {field:'atmosphere',ask:'How did it feel?',label:'Atmosphere',options:{quiet:'Quiet',buzzing:'Buzzing',loud:'Loud'},remark:{quiet:'Shh. Got it.',buzzing:'Buzzy. Noted.',loud:'LOUD. GOT IT.'}},
+ {field:'purpose',ask:'Best for what?',label:'Best for',options:{work:'Work',social:'Catching up',both:'Both'},remark:{work:'Laptop spot.',social:'Gossip spot.',both:'Two in one.'}},
+ {field:'returnIntent',ask:'Would you go back?',label:'Return visit',options:{no:'No',maybe:'Maybe',yes:'Definitely'},remark:{no:'Fair enough.',maybe:'We’ll see.',yes:'Bring me too.'}}]
 const places=[['Sunday Press','Hindustan Park, Kolkata'],['Paper Cup','Ballygunge, Kolkata'],['North Window','Park Street, Kolkata']]
 const isSample=(name,area)=>places.some(p=>p[0]===name&&p[1]===area)
 const store=createStore(()=>localStorage,isSample)
 const links=createLinks({url:SUPABASE_URL,key:SUPABASE_KEY,getStorage:()=>localStorage,fetch:(...a)=>window.fetch(...a)})
 // draft: the visit being added or edited. deleted: last removed visit, kept for Undo.
-let draft=null,editing=false,active,deleted=null,saving=false,sharing=false
+// onArrival: which home screen to return to. journalScroll: where the list was left.
+let draft=null,editing=false,active,look,deleted=null,saving=false,sharing=false,onArrival=true,journalScroll=0
 function warnIfSessionOnly(){
- if(store.isSessionOnly())document.querySelector('footer').textContent='Session only · Storage unavailable. Download your card before leaving.'
+ if(store.isSessionOnly())$('#warning').textContent='Session only · Storage unavailable. Download your card before leaving.'
 }
 const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const icon=name=>`<i class="icon" style="--src:url(assets/icons/${name}.svg)"></i>`
 const date=v=>{const [y,m,d]=v.day.split('-');return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
-// Which of the three positions was chosen, one per question. This is the punch pattern.
-const position=(v,q)=>Object.keys(q.options).indexOf(v.answers[q.field])
 const answer=(v,q)=>q.options[v.answers[q.field]]
 // The only visit details that leave the app: preview, PNG and text all use this.
-const card=v=>({name:v.name,area:v.area,date:date(v),rows:questions.map(q=>({label:q.label,value:answer(v,q),say:q.say[v.answers[q.field]],position:position(v,q)}))})
-// Small punched card. Without a visit, every hole is still empty.
-function punchCard(v,width){
- const holes=questions.map((q,j)=>[0,1,2].map(i=>{const on=v&&position(v,q)===i;return `<circle cx="${11+i*11}" cy="${13+j*10.5}" r="${on?4.2:v?1.3:3.2}" ${on||v?'fill="var(--accent)"':'fill="none" stroke="var(--accent)"'}/>`}).join('')).join('')
- return `<svg class="punch" width="${width}" height="${Math.round(width*56/44)}" viewBox="0 0 44 56" aria-hidden="true"><path d="M2 2H32L42 12V54H2Z" fill="var(${v?'--wash':'--surface'})"/>${holes}</svg>`
-}
-function show(html){main.innerHTML=html;notice.textContent='';main.focus({preventScroll:true});window.scrollTo(0,0)}
-function home(arrival=true){
- draft=null;editing=false
- const visits=store.list(),unreadable=Object.keys(store.unreadable()).length
- show((deleted?`<div class="row bar"><span id="deleted">Deleted ${escapeText(deleted.name)}</span><button class="link" id="undo" aria-describedby="deleted" onclick="undoDelete()">Undo</button></div>`:'')+
- (arrival? `<section class="hero"><div class="row"><span class="eyebrow">Sample arrival</span>
- ${punchCard(null,44)}</div>
- <h1>At Sunday Press?</h1><p>Hindustan Park, Kolkata · Today</p>
- <button class="primary" onclick="start()">Check in →</button>
- <div class="row"><button class="link" onclick="choose()">Different café</button><button class="link" onclick="home(false)">Not now</button></div></section>`:'')+
- `<div class="row"><h2>My visits</h2><button class="link" onclick="choose()">＋ Add visit</button></div>`+
- (visits.length? visits.map(v=>`<button class="entry" onclick="detail('${v.id}')">${punchCard(v,36)}<span>${escapeText(v.name)}<small>${escapeText(v.area)}</small><small>${date(v)} · ${answer(v,questions[1])} · ${answer(v,questions[2])}</small></span>→</button>`).join(''):'<p>Your first check-in will appear here.</p>')+
- (unreadable?'<p style="margin-top:18px">Some saved data couldn’t be read. The original is kept in this browser.</p><button class="link" onclick="downloadUnreadable()">Download a copy</button>':'')+
- (arrival?'':'<button class="link" onclick="home()">Simulate arrival</button>'))
+const card=v=>({name:v.name,area:v.area,date:date(v),number:v.number,rows:questions.map(q=>({label:q.label,value:answer(v,q)}))})
+
+// One place builds every screen. tone picks the backdrop: arrival, focus, journal or card.
+function show(tone,html,{top='',bottom='',nav=false}={}){
+ if(app.dataset.tone==='journal')journalScroll=main.scrollTop
+ app.dataset.tone=tone
+ topBar.innerHTML=top;main.innerHTML=html;actions.innerHTML=bottom;notice.textContent=''
+ tabs.innerHTML=nav?`<button ${onArrival?'aria-current="page"':''} onclick="home()">Check in</button><button ${onArrival?'':'aria-current="page"'} onclick="home(false)">Journal · ${store.list().length}</button>`:''
+ main.focus({preventScroll:true});main.scrollTop=0;window.scrollTo(0,0)
  warnIfSessionOnly()
 }
+const bar=(title,label,action,symbol='arrow-left')=>`<button class="round" aria-label="${label}" onclick="${action}">${icon(symbol)}</button><span>${title}</span>`
+const brand=(note='')=>`<strong class="brand">any good?</strong>${note&&`<small>${note}</small>`}`
+
+function home(arrival=true){
+ draft=null;editing=false;onArrival=arrival
+ if(arrival)return arrive()
+ const visits=store.list(),unreadable=Object.keys(store.unreadable()).length
+ show('journal',(deleted?`<div class="row bar"><span id="deleted">Deleted ${escapeText(deleted.name)}</span><button class="link" id="undo" aria-describedby="deleted" onclick="undoDelete()">Undo</button></div>`:'')+
+ '<h1>My visits</h1>'+
+ (visits.length?visits.map(({id})=>{const v=store.get(id);return `<button class="entry" onclick="detail('${v.id}')"><span class="mini"><span><img alt="" src="${stickerSrc(lookOf(v).sticker)}"></span></span><span>${escapeText(v.name)}<small>${escapeText(v.area)}</small><small>${date(v)} · ${answer(v,questions[1])} · ${answer(v,questions[2])}</small></span>${icon('arrow-right')}</button>`}).join('')
+ :'<div class="empty"><img alt="" src="assets/art/peek.webp"><h2>Pencil ready.</h2><p>Save your first café to start your collection.</p></div>')+
+ (unreadable?`<div class="aside"><p>Some saved data couldn’t be read. The original is kept in this browser.</p><button class="link" onclick="downloadUnreadable()">${icon('download')}Download a copy</button></div>`:''),
+ {top:brand('Saved in this browser'),bottom:`<button class="primary" onclick="choose()">${icon('add')}Add visit</button>`,nav:true})
+ main.scrollTop=journalScroll
+}
+
+// Arrival: the one screen with the live 3D bean.
+function arrive(){
+ const [name,area]=places[0],known=store.list().some(v=>v.name===name&&v.area===area)
+ show('arrival',`<div class="stage"><p class="sticker-type">Café spotted!</p>
+ ${[[1,''],[0,'b'],[2,'c']].map(([id,at])=>`<img class="float ${at}" alt="" src="${stickerSrc(id)}">`).join('')}
+ <cafe-companion poster="assets/art/wave.webp"><img alt="" src="assets/art/wave.webp"></cafe-companion>
+ <span class="say" role="status">${known?'Oh, we know this one!':'Psst… are we stopping?'}</span></div>
+ <section class="place"><p class="micro">Sample arrival · Today</p><h1>${name}</h1><p>${area}</p>
+ <button class="primary" onclick="start()">Check in${icon('arrow-right')}</button>
+ <div class="row"><button class="link" onclick="choose()">Different café</button><button class="link" onclick="home(false)">Not now</button></div></section>`,
+ {top:brand(),nav:true})
+ const bean=main.querySelector('cafe-companion')
+ let taps=0
+ function react(){
+  const lines=known?['Same table as last time?','Is my foam crooked?','One tiny latte, please.']:['That’s my good side.','Is my foam crooked?','One tiny latte, please.']
+  main.querySelector('.say').textContent=lines[taps%3]
+  // The poster hops when 3D isn't running; the rig handles its own hop.
+  if(!bean.base?.classList.contains('live'))animate(bean,[{translate:'0 0'},{translate:'0 -14px'},{translate:'0 0'}],420)
+  const floater=main.querySelector('.float.b')
+  floater.src=stickerSrc([3,5,0][taps++%3])
+  animate(floater,[{transform:'scale(.1) rotate(-40deg)'},{transform:'scale(1.2)'},{transform:'none'}],500)
+ }
+ bean.addEventListener('bean-tap',react)
+ bean.addEventListener('click',()=>{if(!bean.shadowRoot)react()})
+ loadBean()
+}
+// Three.js loads after the screen is usable. If it fails, the poster stays.
+let beanLoading
+function loadBean(){
+ const add=src=>new Promise(done=>{const s=document.createElement('script');s.src=src;s.onload=s.onerror=done;document.body.append(s)})
+ beanLoading??=new Promise(done=>document.readyState==='complete'?done():addEventListener('load',done,{once:true}))
+  .then(()=>add('vendor/rig.min.js')).then(()=>add('vendor/bean-element.js'))
+}
+
+function leaveChoose(){if(draft)start(-1,[draft.name,draft.area]);else home(onArrival)}
 function choose(){
- show('<h1>Which café?</h1><p>Sample cafés in Kolkata</p>'+places.map(([name,area],i)=>`<button class="entry" onclick="start(${i})"><span>${name}<small>${area}</small></span>→</button>`).join('')+
- `<form><h2 style="margin-top:24px">Add another café</h2><label>Café name<input required maxlength="44" name="cafe" pattern=".*\\S.*"></label><label>Area and city<input required maxlength="56" name="area" pattern=".*\\S.*"></label><button class="primary">Continue</button></form><button class="link" onclick="home(false)">${draft?(editing?'Back to editing':'Back to check-in'):'Cancel'}</button>`)
- if(draft)main.lastElementChild.onclick=()=>start(-1,[draft.name,draft.area])
+ const back=draft?(editing?'Back to editing':'Back to check-in'):'Cancel'
+ show('focus','<h1>Which café?</h1><p>Sample cafés in Kolkata</p>'+places.map(([name,area],i)=>`<button class="entry" onclick="start(${i})">${icon('pin')}<span>${name}<small>${area}</small></span>${icon('arrow-right')}</button>`).join('')+
+ `<form><h2>Add another café</h2><label>Café name<input required maxlength="44" name="cafe" autocomplete="off" pattern=".*\\S.*" title="Type a café name"></label><label>Area and city<input required maxlength="56" name="area" autocomplete="off" pattern=".*\\S.*" title="Type an area and city"></label><button class="primary">Continue</button></form><button class="link" onclick="leaveChoose()">${back}</button>`,
+ {top:bar('Choose a café',back,'leaveChoose()')})
  const f=main.querySelector('form')
  if(editing&&!isSample(draft.name,draft.area)){f.cafe.value=draft.name;f.area.value=draft.area}
- f.onsubmit=e=>{e.preventDefault();start(-1,[e.target.cafe.value.trim(),e.target.area.value.trim()])}
+ f.onsubmit=e=>{e.preventDefault();start(-1,[f.cafe.value.trim(),f.area.value.trim()])}
 }
+
 function start(i=0,[name,area]=places[i]){
  if(!draft){const time=Date.now();draft={id:newId(),time,day:localDay(time),answers:{}}}
  Object.assign(draft,{name,area,source:isSample(name,area)?'sample':'manual'})
- show(`<div class="row"><span class="eyebrow">${editing?'Edit visit':'Check-in'}</span><button class="link" onclick="choose()">Change café</button></div><h1>${escapeText(name)}</h1><p>${escapeText(area)} · ${date(draft)}</p>
- <form novalidate>${questions.map((q,j)=>`<fieldset aria-describedby="hint${j}"><legend>${q.ask}</legend><p class="hint" id="hint${j}"></p><div class="row">${Object.entries(q.options).map(([code,label])=>`<label class="pick"><input type="radio" required name="q${j}" value="${code}" ${draft.answers[q.field]===code?'checked':''}>${label}</label>`).join('')}</div></fieldset>`).join('')}
- <button class="primary">${editing?'Save changes':'Save visit'}</button></form><button class="link" onclick="${editing?`detail('${draft.id}')`:'home(false)'}">Cancel</button>`)
+ show('focus',`<div class="note"><img class="writer" alt="" src="assets/art/write.webp"><span class="say" aria-hidden="true">${editing?'Eraser ready.':'Four quick taps.'}</span><button class="link" onclick="choose()">${icon('edit')}Change café</button></div>
+ <h1>${escapeText(name)}</h1><p>${escapeText(area)} · ${date(draft)}</p>
+ <form novalidate id="capture">${questions.map((q,j)=>`<fieldset aria-describedby="hint${j}"><legend>${q.ask}</legend><p class="hint" id="hint${j}"></p><div class="row">${Object.entries(q.options).map(([code,label])=>`<label class="pick"><input type="radio" required name="q${j}" value="${code}" ${draft.answers[q.field]===code?'checked':''}>${label}</label>`).join('')}</div></fieldset>`).join('')}</form>`,
+ {top:bar(editing?'Edit visit':'Your visit',editing?'Cancel editing':'Cancel check-in',editing?`detail('${draft.id}')`:'home(onArrival)','close'),
+ bottom:`<button class="primary" form="capture">${editing?'Save changes':'Save visit'}</button>`})
+ preloadCard()
  const f=main.querySelector('form'),groups=[...f.querySelectorAll('fieldset')]
  saving=false
  const unanswered=()=>questions.map((_,j)=>j).filter(j=>!draft.answers[questions[j].field])
  function mark(missing){
- groups.forEach((g,j)=>{const on=missing.includes(j);g.classList.toggle('missing',on);g.querySelector('.hint').textContent=on?'Choose one answer':''})
- notice.textContent=missing.length?`${missing.length} left to answer: ${missing.map(j=>questions[j].label).join(', ')}`:''
+  groups.forEach((g,j)=>{const on=missing.includes(j);g.classList.toggle('missing',on);g.querySelector('.hint').textContent=on?'Choose one answer':''})
+  notice.textContent=missing.length?`${missing.length} left to answer: ${missing.map(j=>questions[j].label).join(', ')}`:''
  }
- f.onchange=()=>{
- questions.forEach((q,j)=>draft.answers[q.field]=f.elements['q'+j].value)
- // Only clear existing markers; never flag questions before a save attempt.
- if(f.querySelector('.missing'))mark(unanswered())
+ f.onchange=e=>{
+  questions.forEach((q,j)=>draft.answers[q.field]=f.elements['q'+j].value)
+  // Only clear existing markers; never flag questions before a save attempt.
+  if(f.querySelector('.missing'))mark(unanswered())
+  main.querySelector('.say').textContent=questions[e.target.name.slice(1)].remark[e.target.value]
+  animate(main.querySelector('.writer'),[{rotate:'0deg'},{rotate:'-14deg',translate:'0 -7px'},{rotate:'7deg'},{rotate:'-5deg'},{rotate:'0deg'}],420)
  }
  f.onsubmit=e=>{
- e.preventDefault()
- if(saving)return
- const missing=unanswered()
- mark(missing)
- if(missing.length){f.elements['q'+missing[0]][0].focus();return}
- saving=true
- const {id}=draft,done=editing?'Changes saved':'Visit saved'
- if(!editing)deleted=null
- store.upsert(draft);detail(id,done)
- // Keep an existing link in step with the edit.
- if(links.find(id))links.save(active).catch(()=>say('Saved here, but the shared link still shows the old answers. Edit and save again when you’re online.'))
+  e.preventDefault()
+  if(saving)return
+  const missing=unanswered()
+  mark(missing)
+  if(missing.length){f.elements['q'+missing[0]][0].focus();groups[missing[0]].scrollIntoView({block:'nearest'});return}
+  saving=true
+  const {id}=draft,done=editing?'Changes saved':'Card collected!'
+  try{store.upsert(draft)}catch{saving=false;return say('Your answers are still here. Try saving again.')}
+  if(!editing){deleted=null;journalScroll=0}
+  onArrival=false
+  detail(id,done)
+  // Keep an existing link in step with the edit.
+  if(links.find(id))links.save(active).catch(()=>say('Saved here, but the shared link still shows the old answers. Edit and save again when you’re online.'))
  }
 }
+
+const cardHtml=(v,editable)=>`<div class="card"><canvas width="1080" height="1320" role="img" aria-label="${escapeText(summary(v))}" ${editable?'tabindex="0" aria-describedby="place"':''}></canvas></div>`
+// Reveal the card, then unlock the actions. After a save they wait for the flip,
+// so a double tap on Save can't also press Share.
+function reveal(live,big){
+ const box=main.querySelector('.card')
+ animate(box,big?[{opacity:0,transform:'perspective(800px) rotateY(-60deg) translateY(60px)'},{opacity:1,transform:'perspective(800px) rotateY(12deg) translateY(-4px)'},{transform:'none'}]
+ :[{opacity:0,transform:'perspective(800px) rotateY(-16deg)'},{opacity:1,transform:'none'}],big?640:320)
+ const buttons=[...actions.querySelectorAll('[disabled]')]
+ Promise.all([live.ready,new Promise(done=>setTimeout(done,big?640:0))]).then(()=>buttons.forEach(b=>b.disabled=false))
+}
+const exportButtons=`<div class="row"><button class="soft" disabled onclick="download()">${icon('download')}Save PNG</button><button class="soft" disabled onclick="copyText()">${icon('copy')}Copy text</button></div>`
+
 function detail(id,saved=''){
  draft=null;editing=false
  const v=store.get(id)
  if(!v)return home(false)
- active=v
- show(`<h2>${saved?saved+(store.isSessionOnly()?' for this session':''):'Visit details'}</h2><canvas width="1080" height="1080" role="img" aria-label="${escapeText(summary(v))}"></canvas>
- <button class="primary" onclick="shareCard()">Share card</button><div class="row"><button onclick="download()">Save PNG</button><button onclick="copyText()">Copy text</button></div>
- ${links.enabled?'<section class="linkbox" id="linkbox"></section>':''}
- <div class="row"><button class="link" onclick="home(false)">← All visits</button><span><button class="link" onclick="editVisit()">Edit</button><button class="link" onclick="deleteVisit()">Delete</button></span></div>`)
- warnIfSessionOnly()
+ active=v;look=lookOf(v)
+ show('card',`<h1 class="sticker-type">${saved?(store.isSessionOnly()?'Saved for now':saved):'Your café card'}</h1>${cardHtml(v,true)}
+ <b>Pick a sticker</b><p>Swipe for more. Tap the art to place it.</p><span class="sr" id="place">Arrow keys move the sticker.</span>
+ <div class="rail" role="group" aria-label="Stickers">${STICKERS.map((label,j)=>`<button aria-label="${label}" aria-pressed="${look.sticker===j}"><img draggable="false" alt="" loading="lazy" src="${stickerSrc(j)}"></button>`).join('')}</div>
+ ${links.enabled?'<section class="linkbox" id="linkbox" aria-label="Share link"></section>':''}
+ <div class="row manage"><button class="link" onclick="editVisit()">${icon('edit')}Edit visit</button><button class="link danger" onclick="deleteVisit()">Delete</button></div>`,
+ {top:bar('My journal','All visits','home(false)'),bottom:`<button class="primary" disabled onclick="shareCard()">${icon('share')}Share card</button>${exportButtons}`})
  renderLink()
- drawWhenReady(v)
+ const live=mountCard(main.querySelector('.card'),card(v),look,saveLook)
+ const rail=main.querySelector('.rail'),buttons=[...rail.children],chosen=buttons[look.sticker]
+ rail.scrollLeft=chosen.offsetLeft-rail.offsetLeft-rail.clientWidth/2+chosen.offsetWidth/2
+ buttons.forEach((b,k)=>b.onclick=()=>{
+  buttons.forEach((other,j)=>other.setAttribute('aria-pressed',j===k))
+  live.pick(k)
+  animate(b.firstElementChild,[{scale:1},{scale:1.28,rotate:'12deg'},{scale:1}],320)
+ })
+ reveal(live,saved==='Card collected!')
 }
-function drawWhenReady(v){
- draw(v)
- // Draw again once the brand font has arrived, if this card is still open.
- document.fonts?.load('800 60px "Bricolage Grotesque"').then(()=>{if(active===v&&main.querySelector('canvas'))draw(v)}).catch(()=>{})
+// Saves the sticker onto the stored visit, unless it was deleted in another tab.
+function saveLook(){
+ const stored=store.get(active.id)
+ if(stored){active={...stored,...look};store.upsert(active)}
+ warnIfSessionOnly()
+ const input=main.querySelector('#linkbox input'),link=links.find(active.id)
+ if(input&&link)input.value=cardUrl(link)
 }
-function cardUrl(link){return location.href.split('#')[0]+'#card='+link.id}
+
+// The sticker travels in the link itself, so the shared card matches without storing more online.
+function cardUrl(link){return location.href.split('#')[0]+'#card='+[link.id,look.sticker,look.sx,look.sy].join('-')}
 function renderLink(){
  const box=main.querySelector('#linkbox')
  if(!box)return
  const link=links.find(active.id)
  box.innerHTML=link?`<label>Anyone with this link can see this card<input readonly value="${escapeText(cardUrl(link))}" onfocus="this.select()"></label>
- <div class="row"><button onclick="sendLink()">${navigator.share?'Send link':'Copy link'}</button><button onclick="stopSharing()">Stop sharing</button></div>`
- :'<p>Or put just this card online, so a friend can open it.</p><button id="makelink" onclick="makeLink()">Create link</button>'
+ <div class="row"><button class="soft" onclick="sendLink()">${navigator.share?'Send link':'Copy link'}</button><button class="soft" onclick="stopSharing()">Stop sharing</button></div>`
+ :'<p>Or put just this card online for a friend.</p><button class="soft" id="makelink" onclick="makeLink()">Create link</button>'
 }
 async function makeLink(){
- const v=active,button=main.querySelector('#makelink')
+ const {id}=active,button=main.querySelector('#makelink')
  button.disabled=true;button.textContent='Creating link…'
  let failed=false
- try{await links.save(v)}catch{failed=true}
+ try{await links.save(active)}catch{failed=true}
  // Ignore the reply if another screen is open by now.
- if(active!==v||!main.querySelector('#linkbox'))return
+ if(active?.id!==id||!main.querySelector('#linkbox'))return
  renderLink()
  if(failed)return say('Couldn’t create the link. Check your connection and try again. Your visit is still saved.')
  main.querySelector('#linkbox button').focus();say('Link ready.')
@@ -124,33 +201,38 @@ async function sendLink(){
  const url=cardUrl(links.find(active.id))
  sharing=true
  try{
- if(navigator.share)await navigator.share({title:active.name,url})
- else{await navigator.clipboard.writeText(url);say('Link copied.')}
+  if(navigator.share)await navigator.share({title:active.name,url})
+  else{await navigator.clipboard.writeText(url);say('Link copied.')}
  }catch(e){if(e.name!=='AbortError'){main.querySelector('#linkbox input')?.focus();say('Select and copy the link above.')}}
  finally{sharing=false}
 }
 async function stopSharing(){
- const v=active
+ const {id}=active
  let message='Link removed. It no longer opens.'
- try{await links.remove(v.id)}catch{message='You seem to be offline. The link will be removed next time you open the app online.'}
- if(active!==v||!main.querySelector('#linkbox'))return
+ try{await links.remove(id)}catch{message='You seem to be offline. The link will be removed next time you open the app online.'}
+ if(active?.id!==id||!main.querySelector('#linkbox'))return
  renderLink();say(message)
 }
-function sharedId(){return location.hash.match(/^#card=([a-z0-9]{22})$/)?.[1]}
+// #card=<id>, optionally followed by -sticker-x-y.
+const sharedCard=()=>location.hash.match(/^#card=([a-z0-9]{22})(?:-(\d{1,2})-(\d{1,3})-(\d{1,3}))?$/)
+const sharedId=()=>sharedCard()?.[1]
 function leaveSharedCard(){if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
 // What a friend sees: one card, nothing from this browser's journal.
 async function openShared(id){
  draft=null;editing=false;active=null
- show('<p>Opening card…</p>')
+ const [,,sticker,sx,sy]=sharedCard()
+ const own=`<button class="primary" onclick="leaveSharedCard();home()">Start your own journal</button>`
+ const message=(title,text,bottom='',busy=false)=>show('journal',`<div class="empty"><img alt="" src="assets/art/${busy?'write':'peek'}.webp"><h1>${title}</h1><p>${text}</p></div>`,{top:brand(),bottom})
+ message('Opening card…','One café visit, coming up.','',true)
  let v,failed=false
  try{v=await links.open(id)}catch{failed=true}
  if(sharedId()!==id)return
- const own='<button class="link" onclick="leaveSharedCard();home()">Start your own journal</button>'
- if(failed||!v)return show(failed?`<h1>Couldn’t open this card</h1><p>Check your connection and try again.</p><button class="primary" onclick="route()">Try again</button>${own}`:`<h1>This card isn’t available</h1><p>It may have been removed by the person who shared it.</p>${own}`)
- active=v
- show(`<h2>A friend’s café visit</h2><canvas width="1080" height="1080" role="img" aria-label="${escapeText(summary(v))}"></canvas>
- <div class="row"><button onclick="download()">Save PNG</button><button onclick="copyText()">Copy text</button></div>${own}`)
- drawWhenReady(v)
+ if(failed)return message('Couldn’t open this card','Check your connection and try again.',`<button class="primary" onclick="route()">${icon('retry')}Try again</button><div class="row"><button class="soft" onclick="leaveSharedCard();home()">Start your own journal</button></div>`)
+ if(!v)return message('This card isn’t available','It may have been removed by the person who shared it.',own)
+ if(sticker)Object.assign(v,{sticker:+sticker,sx:+sx,sy:+sy})
+ active=v;look=lookOf(v)
+ show('card',`<h1 class="sticker-type">A friend’s café visit</h1>${cardHtml(v,false)}<p>Press and slide the card to catch the light.</p>`,{top:brand(),bottom:own+exportButtons})
+ reveal(mountCard(main.querySelector('.card'),card(v),look),true)
 }
 function route(){
  const id=links.enabled&&sharedId()
@@ -161,65 +243,17 @@ function editVisit(){
  start(-1,[draft.name,draft.area])
 }
 function deleteVisit(){
- deleted=active;store.remove(active.id);links.remove(active.id).catch(()=>{});home(false)
- document.querySelector('#undo').focus()
+ deleted=store.get(active.id)||active;store.remove(active.id);links.remove(active.id).catch(()=>{});home(false)
+ main.scrollTop=0;$('#undo').focus()
 }
 function undoDelete(){
  const v=deleted
  deleted=null;store.upsert(v);home(false);notice.textContent=`Restored ${v.name}.`
 }
 function summary(v){const c=card(v);return [c.name,c.area,c.date,...c.rows.map(r=>r.label+' · '+r.value)].join('\n')}
-function wrap(ctx,text,width){
- const lines=[''],fits=t=>ctx.measureText(t).width<=width
- for(const word of text.split(/\s+/)){
- const joined=(lines.at(-1)+' '+word).trim()
- if(fits(joined)){lines[lines.length-1]=joined;continue}
- if(lines.at(-1))lines.push('')
- for(const ch of word){if(!fits(lines.at(-1)+ch))lines.push('');lines[lines.length-1]+=ch}
- }
- return lines
-}
-function draw(v){
- const canvas=main.querySelector('canvas'),c=card(v),ctx=canvas.getContext('2d'),css=getComputedStyle(document.documentElement)
- const token=k=>css.getPropertyValue('--'+k).trim()
- const LEFT=96,RIGHT=984
- const font=(size,style)=>ctx.font=(style==='display'?token('display-weight')+' ':'')+size+'px '+token(style)
- function line(t,x,y,size,style='body',right=false){
- ctx.fillStyle=token('ink');ctx.textAlign=right?'right':'left';font(size,style);ctx.fillText(t,x,y)}
- // Shrink, then wrap to two lines, so long names stay legible instead of being squeezed.
- function fit(t,style,sizes,width=RIGHT-LEFT){
- let lines
- for(const [size,max] of sizes){
- font(size,style);lines=wrap(ctx,t,width)
- if(lines.length<=max)return {size,lines}
- }
- return {size:sizes.at(-1)[0],lines}
- }
- // Card stock with a clipped corner, on the accent colour.
- ctx.fillStyle=token('accent');ctx.fillRect(0,0,1080,1080)
- ctx.fillStyle=token('wash');ctx.beginPath()
- for(const [x,y] of [[40,40],[930,40],[1040,150],[1040,1040],[40,1040]])ctx.lineTo(x,y)
- ctx.fill()
- line('any good?',LEFT,142,50,'display');line(c.date,RIGHT,142,32,'body',true)
- const name=fit(c.name,'display',[[124,1],[106,1],[90,1],[70,2],[58,2],[46,2],[36,2],[28,2]])
- name.lines.forEach((t,i)=>line(t,LEFT,316-(name.lines.length-1-i)*name.size,name.size,'display'))
- const area=fit(c.area,'body',[[42,1],[36,1],[32,1],[28,2]])
- area.lines.forEach((t,i)=>line(t,LEFT,(area.lines.length>1?356:378)+i*34,area.size))
- // One row per question: the verdict in words, and the hole in the same position as the form.
- const size=Math.min(...c.rows.map(r=>fit(r.say,'display',[[66,1],[60,1],[56,1],[52,1],[48,1],[44,1]],590).size))
- c.rows.forEach((r,j)=>{
- const top=424+j*148,mid=top+74
- ctx.fillStyle=token('accent');ctx.fillRect(LEFT,top,RIGHT-LEFT,3)
- line(r.say,LEFT,mid+size*.35,size,'display')
- for(let i=0;i<3;i++){
- ctx.beginPath();ctx.arc(742+i*102,mid,i===r.position?41:39,0,Math.PI*2)
- if(i===r.position){ctx.fillStyle=token('accent');ctx.fill()}
- else{ctx.strokeStyle=token('accent');ctx.lineWidth=4;ctx.stroke()}
- }
- })
-}
 function download(){
- const a=document.createElement('a');a.download='cafe-visit.png';a.href=main.querySelector('canvas').toDataURL();a.click()
+ try{const a=document.createElement('a');a.download='cafe-visit.png';a.href=main.querySelector('canvas').toDataURL();a.click();return true}
+ catch{say('This browser couldn’t make the image. If you opened the app as a file, open it from a web address instead. You can still copy the text.')}
 }
 function downloadUnreadable(){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(store.unreadable(),null,1)],{type:'application/json'}))
@@ -234,7 +268,7 @@ function cardFile(){
 async function shareCard(){
  if(sharing)return
  const text=summary(active)
- if(!navigator.share){download();say('Sharing isn’t available here. Send the downloaded PNG, or copy these details\n'+text);return}
+ if(!navigator.share){if(download())say('Sharing isn’t available here. Send the downloaded PNG, or copy these details\n'+text);return}
  sharing=true
  try{const files=[cardFile()];await navigator.share(navigator.canShare?.({files})?{files}:{text})}
  catch(e){if(e.name!=='AbortError')say('Couldn’t open sharing. Choose Save PNG, or copy these details\n'+text)}

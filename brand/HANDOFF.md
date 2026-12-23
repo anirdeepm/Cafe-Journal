@@ -1,3 +1,5 @@
+> Applied on 2026-12-23 from the supplied brand-kit. Tokens are in theme.css, components in style.css, the card in card.js, and assets in assets/ and vendor/. The table below describes the earlier prototype.
+
 # Apply the approved identity
 
 Place approved guidelines in brand/approved/, artwork in brand/approved/assets/ and permitted font files in brand/approved/fonts/. Keep explorations separate. Record the approved version, source, usage rights and intended UI placement in an inventory. Never assume missing artwork is approved.

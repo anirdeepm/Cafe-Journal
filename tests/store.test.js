@@ -61,3 +61,16 @@ test('edit replaces, same place twice stays distinct, two tabs both survive',()=
  a.upsert(v);b.upsert(w);a.upsert({...v,answers:{...v.answers,taste:'okay'}})
  assert.equal(b.list().length,2);assert.equal(b.get(v.id).answers.taste,'okay');assert.equal(b.get(w.id).answers.taste,'good')
 })
+test('card numbers follow age, and survive edits, deletes and undo',()=>{
+ const s=fake({[V1_KEY]:JSON.stringify([row({time:3e12}),row({time:2e12}),row({time:1e12})])}),st=open(s)
+ const [c,b,a]=st.list().map(v=>st.get(v.id));assert.deepEqual([a,b,c].map(v=>v.number),[1,2,3])
+ st.remove(a.id);assert.equal(open(s).get(b.id).number,2);assert.equal(open(s).get(c.id).number,3)
+ st.upsert(a);assert.equal(open(s).get(a.id).number,1)
+ const d=fromV1(row({time:4e12}));st.upsert(d);assert.equal(st.get(d.id).number,4)
+ st.upsert({...st.get(d.id),answers:{...d.answers,taste:'okay'}});assert.equal(st.get(d.id).number,4)
+})
+test('sticker choice is stored with the visit, and an odd value never costs the visit',()=>{
+ const s=fake(),v=fromV1(row());open(s).upsert({...v,sticker:11,sx:200,sy:300})
+ const {sticker,sx,sy}=open(s).get(v.id);assert.deepEqual([sticker,sx,sy],[11,200,300])
+ open(s).upsert({...v,sticker:'x'});assert.equal(open(s).list().length,1);assert.deepEqual(open(s).unreadable(),{})
+})

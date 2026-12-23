@@ -1,35 +1,20 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Any good?</title>
-<link rel="preload" href="fonts/BricolageGrotesque.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="theme.css">
-<style>
-*{box-sizing:border-box}body{margin:auto;max-width:530px;padding:12px 20px 20px;background:var(--paper);color:var(--ink);font:16px/1.45 var(--body)}
-header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-header{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px}
-h1,h2,p{margin:0 0 8px}h1,h2,.brand{font:var(--display-weight) 36px/1.12 var(--display);letter-spacing:-1px;overflow-wrap:anywhere}h2{font-size:26px}.brand{font-size:24px;display:flex;align-items:center;gap:9px}
-small,p,footer{color:var(--muted);font-size:14px;overflow-wrap:anywhere}footer{text-align:center;margin-top:26px}
-button,input,.pick{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:var(--control);padding:11px;min-height:46px;cursor:pointer}
-button{font-weight:600;width:100%;margin:5px 0}input{width:100%;cursor:text;margin:6px 0 18px}
-.primary,.pick:has(:checked){background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.link{background:none;border:none;width:auto;padding:6px;color:var(--accent);font-size:14px}
-.hero{padding:24px;background:var(--wash);border-radius:var(--radius);margin:16px 0 28px}
-.eyebrow{font:600 12px var(--body);text-transform:uppercase;letter-spacing:1.5px;color:var(--accent)}
-.hero h1{margin:16px 0 6px}.hero p{margin-bottom:20px}
-.entry{text-align:left;display:flex;justify-content:space-between;align-items:center;padding:15px;overflow-wrap:anywhere}
-.entry span{flex:1}.punch{flex:none;display:block}main:focus{outline:none}.entry .punch{margin-right:13px}
-.entry small{display:block;font-weight:400;margin-top:3px}
-fieldset{border:none;padding:0;margin:14px 0}legend{padding:0;margin-bottom:6px;font-weight:600}
-.bar{background:var(--wash);border-radius:var(--control);padding:8px 14px;margin-bottom:18px;overflow-wrap:anywhere}.bar button{flex:none}
-.linkbox{border-top:1px solid var(--line);margin:14px 0;padding-top:14px}.linkbox input{margin:0 0 4px}
-.hint{margin:0 0 9px;color:var(--attention);font-weight:600}.hint:empty{display:none}.missing{border-left:3px solid var(--attention);padding-left:12px}
-.pick{flex:1;text-align:center;padding:12px 2px;font-size:14px;position:relative}
-.pick input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-.pick:has(:focus-visible),button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-canvas{width:100%;display:block;border-radius:var(--radius);margin:16px auto;max-width:390px}
-#notice{margin:10px auto;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-@media(max-width:370px){body{padding:10px 14px 14px}.row{gap:5px}.pick{font-size:13px}.hero{padding:16px}}
-</style>
-<header><strong class="brand"><svg class="punch" width="24" height="31" viewBox="0 0 44 56" aria-hidden="true"><path d="M2 2H32L42 12V54H2Z" fill="var(--accent)"/><g fill="var(--wash)"><circle cx="22" cy="13" r="4.5"/><circle cx="11" cy="23.5" r="4.5"/><circle cx="11" cy="34" r="4.5"/><circle cx="33" cy="44.5" r="4.5"/></g></svg>any good?</strong><button class="link" onclick="leaveSharedCard();home(false)">My visits</button></header>
-<main tabindex="-1"></main><div role="status" id="notice"></div><footer>Prototype · Sample arrival · Saved in this browser</footer>
-<script src="config.js"></script><script src="store.js"></script><script src="links.js"></script><script src="app.js"></script></html>
+<meta name="theme-color" content="#bdb6ff">
+<link rel="icon" href="assets/app/bean-48.png"><link rel="apple-touch-icon" href="assets/app/bean-180.png">
+<link rel="preload" href="assets/fonts/lilita-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="style.css">
+<body>
+<div id="app">
+ <p id="warning" role="alert"></p>
+ <header id="top"></header>
+ <main tabindex="-1"></main>
+ <div role="status" id="notice"></div>
+ <div id="actions"></div>
+ <nav id="tabs" aria-label="Main"></nav>
+</div>
+<script src="config.js"></script><script src="store.js"></script><script src="links.js"></script><script src="card.js"></script><script src="app.js"></script>
+</body></html>

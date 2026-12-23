@@ -6,9 +6,9 @@ Primary test scenario — you have finished a coffee and a friend later asks if 
 | --- | --- | --- |
 | Arrival | Confirm the proposed name and area with Check in | Different café opens selection. Not now returns to history |
 | Journal | Open a visit, newest first | Add visit works without permission or a match |
-| Venue | Pick a candidate or type name and area | Cancel returns to history without saving |
+| Venue | Pick a candidate or type name and area | Cancel returns to the arrival or journal screen it was opened from, without saving |
 | Check-in | Select one answer per group, then Save visit | Change café preserves answers. Cancel discards the draft |
-| Saved | Preview exactly one card | Return to all visits without sharing |
+| Saved | Preview exactly one card | Decorate with a sticker, or return to all visits without sharing |
 | Recall | Reopen any entry and share again | Dismiss native sharing and stay on the card |
 
 ## Question design

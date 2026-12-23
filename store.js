@@ -26,6 +26,13 @@ function isVisit(v){
   typeof v.day==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.day)&&SOURCES.includes(v.source)&&!!v.answers&&
   V1_ANSWERS.every(([field,codes])=>Object.values(codes).includes(v.answers[field]))
 }
+// Card numbers: oldest is 1, and a number never changes once written. Any write saves them.
+const hasNumber=v=>Number.isInteger(v.number)&&v.number>0
+function numbered(list){
+ let last=Math.max(0,...list.filter(hasNumber).map(v=>v.number))
+ const added=new Map([...list].filter(v=>!hasNumber(v)).sort((a,b)=>a.time-b.time).map(v=>[v,++last]))
+ return list.map(v=>added.has(v)?{...v,number:added.get(v)}:v)
+}
 const newestFirst=list=>[...list].sort((a,b)=>b.time-a.time)
 
 // getStorage is a function because reading window.localStorage can itself throw.
@@ -71,12 +78,12 @@ function createStore(getStorage,isSample){
  }
  // Re-read first so a second tab's visits are not overwritten.
  function change(edit){
-  memory=edit(list())
+  memory=numbered(edit(numbered(list())))
   if(!sessionOnly)try{write(memory)}catch{sessionOnly=true}
  }
  return {
   list,
-  get:id=>list().find(v=>v.id===id),
+  get:id=>numbered(list()).find(v=>v.id===id),
   upsert(visit){
    if(!isVisit(visit))throw Error('Invalid visit')
    const copy=structuredClone(visit)

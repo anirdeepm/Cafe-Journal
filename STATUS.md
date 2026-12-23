@@ -98,3 +98,24 @@ Date / phase / decisions / files changed / checks passed and failed / open quest
 **Next action** Share a card and a link from a real phone.
 
 **Deployed** https://any-good-journal.vercel.app (Vercel project any-good-journal). Loads publicly over HTTPS; five fallback checks pass there; project notes and local settings files are not served. Share links are on: config.js holds the project's public URL and publishable key. Code: https://github.com/anirdeepm/Cafe-Journal (public, branch `main`). Pushing does not deploy. Deploy with `npx vercel deploy --prod`.
+
+## 2026-12-23 / Redesign from the supplied brand kit
+
+**Decisions**
+- The kit replaces the Punchcard look. The name "any good?" stays in the header, page title and card, where the kit's sample says "Café visit". The punch glyph and Bricolage Grotesque were removed; both are in git history.
+- Arrival and journal are now two tabs. The live Three.js bean appears only on arrival, loads after the page, and falls back to its poster. Other screens use the kit's still poses.
+- Buttons go further than the kit's flat black at the user's request: glossy enamel, foil rim and a lilac lip that squashes on press. No hover styles.
+- After a save, the share buttons unlock once the card has flipped, so a double tap on Save cannot also share.
+- Visits gained optional `number`, `sticker`, `sx`, `sy`. Storage key and version unchanged. See DATA.md. An undecorated visit gets a stable default sticker from its number.
+- Shared links carry the sticker in the URL, so Supabase is unchanged. See SUPABASE.md.
+- No location permission screens were made: the app has no location detection yet (phase 3). Arrival is still labelled as a sample.
+
+**Files changed** app.js, index.html, theme.css, store.js, tests/store.test.js, docs. New: style.css, card.js, assets/, vendor/. Removed: fonts/. links.js, config.js and supabase/ unchanged.
+
+**Checks** Storage tests 12 of 12. Headless Chromium 72 of 72 with touch emulation: capture, edit, delete, undo, keyboard-only save, double tap, blocked storage, old v1 data, sharing fallbacks, missing artwork, sticker tap, drag, arrows and cancel, exported PNG identical to the card before reload, share links against a stand-in API, reduced motion, no WebGL, blocked 3D script and a 195px viewport for 200% zoom. Bean draws at 30 frames a second, stops off screen, one WebGL context. Main flow also ran in WebKit. Screens inspected at 320x568, 390x844, 430x932 and 1200x900. First screen is about 435 KB before compression; the 3D bean adds 586 KB afterwards.
+
+**Not tested** A physical phone, real safe areas, a real share sheet, a screen reader, Firefox.
+
+**Deployed** 2026-12-23 to https://any-good-journal.vercel.app. On the live site, 48 of 48 flow, card and bean checks passed, and one real share link was created, opened with its sticker, and removed. Project notes and local settings files return 404.
+
+**Next action** Run check-in, sticker, share and link once on the demo phone.

@@ -4,7 +4,7 @@ Open the extracted Cafe-Journal folder in VS Code. Keep CLAUDE.md at the root. T
 
 ## Try the flow
 
-Open index.html, or run `python3 -m http.server 8080 --bind 127.0.0.1` from this folder and visit http://127.0.0.1:8080. Use the same address each time to keep browser storage consistent. The standalone preview has separate storage when opened as a different file.
+Run `python3 -m http.server 8080 --bind 127.0.0.1` from this folder (opening index.html as a file works too, but cannot save PNGs) and visit http://127.0.0.1:8080. Use the same address each time to keep browser storage consistent.
 
 1. Start a timer when the sample arrival appears. Check in, pick four answers, then save. Stop at the card.
 2. Save the PNG, return to My visits and open it again. No information is sent automatically.
