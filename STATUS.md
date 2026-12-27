@@ -339,3 +339,13 @@ The mint dots on landing buttons are now irregular chips in landing/chips-left.s
 Checks in Chromium: no horizontal overflow at 320, 390, 768, 1024 and 1440; play by click and by keyboard with reduced motion; no-JavaScript fallback; screenshots of eight buttons. No phone or Safari. brand/previews not refreshed. Not deployed or committed. Next action: review the page locally on a phone.
 
 Later the same day: chips cut from nine to five per button (three on one end, two on the other) at the user's request. Checked in Chromium screenshots at 1440 and 320.
+
+## 2026-12-27 · Committed, pushed and deployed
+
+Commit 993e769 on `main` holds everything above (web journal, shared link fix, landing page, mobile/, brand kit, waitlist migration). The 4K film master landing/cafe-time-film.mp4 is in .gitignore and .vercelignore (373 MB, over GitHub's limit); the page plays cafe-time-film-web.mp4.
+
+Deployed with `npx vercel deploy --prod` to https://any-good-journal.vercel.app (journal) and https://any-good-journal.vercel.app/landing/ (landing page). Live checks: both titles say Cafe Time; a removed share link shows "This card isn't available" from the real database; the film plays; no page errors; the film master, notes, brand kit, migrations, mobile/ and .env.local return 404.
+
+**Waitlist live (same day).** The user ran supabase/migrations/20261227000000_waitlist.sql in the Supabase SQL Editor. Checked without saving any address: join_waitlist answers (invalid email gives 22023); direct reads and inserts on app_waitlist are refused (42501); the live landing form sends to the hosted project and shows the server's reply. A successful join has not been tried live, so the list holds no test rows. Sign-ups are in Supabase under Table Editor → app_waitlist.
+
+**Next action** Join once from a phone with a real address, then delete that row in Table Editor if it was only a test.
