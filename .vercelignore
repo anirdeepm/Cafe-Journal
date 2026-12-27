@@ -3,3 +3,7 @@ brand/
 tests/
 supabase/
 .git/
+mobile/
+
+# Keep the 4K master local. The player uses the web encode.
+landing/cafe-time-film.mp4

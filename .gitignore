@@ -3,3 +3,6 @@ node_modules/
 .vercel/
 .env*
 .vercel
+
+# 4K film master: too big for GitHub (100 MB limit). Kept locally.
+landing/cafe-time-film.mp4

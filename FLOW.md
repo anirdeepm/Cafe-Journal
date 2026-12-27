@@ -4,9 +4,9 @@ Primary test scenario — you have finished a coffee and a friend later asks if 
 
 | State | Primary action | Alternate path |
 | --- | --- | --- |
-| Arrival | Confirm the proposed name and area with Check in | Different café opens selection. Not now returns to history |
+| Home | Check in opens café selection. No café is assumed | Journal tab opens history |
 | Journal | Open a visit, newest first | Add visit works without permission or a match |
-| Venue | Pick a candidate or type name and area | Cancel returns to the arrival or journal screen it was opened from, without saving |
+| Venue | Pick a candidate or type name and area | Cancel returns to the home or journal screen it was opened from, without saving |
 | Check-in | Select one answer per group, then Save visit | Change café preserves answers. Cancel discards the draft |
 | Saved | Preview exactly one card | Decorate with a sticker, or return to all visits without sharing |
 | Recall | Reopen any entry and share again | Dismiss native sharing and stay on the card |
@@ -22,7 +22,7 @@ Keep all choices on one form. One tap selects or replaces an answer. Never auto-
 | Best for what? | Work / Catching up / Both | A useful recommendation |
 | Would you go back? | No / Maybe / Definitely | Personal verdict |
 
-Test whether people need a negative taste option or a “neither” use case. Revise based on observed hesitation. The default path takes one confirmation, four answers and one save. Sharing is optional and outside the timer.
+Test whether people need a negative taste option or a “neither” use case. Revise based on observed hesitation. The default path takes Check in, one café, four answers and one save: seven taps. Sharing is optional and outside the timer.
 
 ## Edge behavior for the next builds
 

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 170 82">
+ <g id="wheel" stroke="#221f26" stroke-width="3"><circle r="14" fill="#292631"/><circle r="8" fill="#fff4de"/><circle r="3" fill="#999eb8"/></g>
+ <g id="taxi" stroke="#221d23" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+  <path d="M72 13l2-8h19l2 9" fill="#ffc834"/>
+  <path fill="#ffbf2d" d="M5 55L6 43Q9 37 29 36L46 18Q53 11 94 13Q108 13 128 37L151 40Q165 43 165 60L159 67H8Q-1 67 5 55Z"/>
+  <path fill="#263c53" d="M37 36L51 20L76 19V36ZM83 19Q104 16 118 37L83 36Z"/>
+  <path stroke="#b5dbea" stroke-width="2" d="M54 32l9-10m-3 10 9-10m23 11 7-9"/>
+  <path d="M7 46L158 49" stroke="#28699e" stroke-width="5"/>
+  <path fill="#fff5ca" d="M156 42Q166 39 165 50H157ZM65 42h5m16 0h5M77 41V61" stroke-width="2"/>
+  <path d="M2 62h13m138 2h14" stroke-width="5"/>
+  <use xlink:href="#wheel" x="37" y="65"/><use xlink:href="#wheel" x="133" y="65"/>
+ </g>
+ <use xlink:href="#taxi"/>
+</svg>

@@ -1,0 +1,9 @@
+Placeholder photos from Unsplash, under the Unsplash License (https://unsplash.com/license).
+They do not show the cafés named on the cards.
+
+window.webp  https://images.unsplash.com/photo-1445116572660-236099ec97a0
+brick.webp  https://images.unsplash.com/photo-1463797221720-6b07e6426c24
+bar.webp  https://images.unsplash.com/photo-1453614512568-c4024d13c247
+cups.webp  https://images.unsplash.com/photo-1498804103079-a6351b050096
+sign.webp  https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb
+garden.webp  https://images.unsplash.com/photo-1600093463592-8e36ae95ef56

@@ -1,0 +1,7 @@
+cafes.db is built by scripts/build-cafes.py from Overture Maps places, release 2026-12-16.0.
+It was filtered to cafés in India, de-duplicated, and its names and areas were tidied.
+
+© Overture Maps Foundation and contributors. CDLA-Permissive-2.0: https://cdla.dev/permissive-2-0/
+Foursquare data © 2024 Foursquare Labs, Inc. Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+AllThePlaces data CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Full list of contributors: https://docs.overturemaps.org/attribution/

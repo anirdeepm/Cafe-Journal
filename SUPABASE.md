@@ -1,6 +1,6 @@
 # Share links with Supabase
 
-Supabase holds only visits someone chose to share. The journal stays in the browser and there is no sign-up. Until config.js is filled in, the link controls stay hidden and everything else works.
+The web journal sends only visits someone chose to share. The separate Cafe Time app waitlist below collects email addresses. A waitlist entry does not create a journal account. Until config.js is filled in, the link controls stay hidden and everything else works.
 
 ## Set up once
 
@@ -17,3 +17,19 @@ Supabase holds only visits someone chose to share. The journal stays in the brow
 - Each card has a separate random key, kept in this browser under `cafe-links-v1`. The database stores only its hash. If browser storage is cleared, delete the row in the Supabase table editor instead.
 - Editing a visit updates its link. Deleting the visit or choosing Stop sharing removes the card. An offline removal is retried the next time the app opens online.
 - Saving is capped at 500 new cards an hour across the app. That is a basic ceiling, not full abuse protection.
+
+## Cafe Time launch waitlist
+
+Apply [the waitlist migration](supabase/migrations/20261227000000_waitlist.sql) once in the SQL Editor of the project configured in config.js before publishing /landing/. It creates public.app_waitlist and a restricted join_waitlist RPC. No changes to shared cards are needed. The existing publishable key is sufficient to join. No service key belongs in the site.
+
+The list stores only a normalized email and signup timestamp. The RPC accepts duplicate joins without disclosing membership. Only database administrators should read or export entries. The 500-address hourly cap is a basic ceiling. There is no email verification or automated mailing. Use the list for the promised launch notice only.
+
+The local preview uses an in-memory database on 127.0.0.1:8124 and never writes to Supabase. For a fresh preview, serve this root with `python3 -m http.server 8123 --bind 127.0.0.1`. In a second terminal run the following commands from the project root.
+
+```sh
+DEPS=$(mktemp -d)
+npm install --prefix "$DEPS" @electric-sql/pglite@0.6.4
+NODE_PATH="$DEPS/node_modules" node tests/waitlist-preview.cjs
+```
+
+Visit http://127.0.0.1:8123/landing/ with a test email. Stopping the preview API clears its list. For database tests alone append `--test` to the node command. Only loopback hosts and file previews use the test path. Hosted previews use the configured Supabase project.

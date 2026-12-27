@@ -1,20 +1,21 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>Any good?</title>
+<title>Cafe Time</title>
 <meta name="theme-color" content="#bdb6ff">
 <link rel="icon" href="assets/app/bean-48.png"><link rel="apple-touch-icon" href="assets/app/bean-180.png">
 <link rel="preload" href="assets/fonts/lilita-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="style.css">
 <body>
-<div id="app">
+<div id="app" data-tone="card">
  <p id="warning" role="alert"></p>
  <header id="top"></header>
- <main tabindex="-1"></main>
- <div role="status" id="notice"></div>
+ <!-- Loader. Shows only while the scripts arrive; app.js reuses this markup for later waits. -->
+ <main tabindex="-1"><div class="loader"><div class="orbit"><i class="shade"></i><img class="hopper" alt="" src="assets/loader/bean.webp"><img alt="" src="assets/loader/mug.webp"><img alt="" src="assets/loader/star.webp"><img alt="" src="assets/loader/croissant.webp"><img alt="" src="assets/loader/cherries.webp"></div><h1 class="sr">Loading…</h1></div></main>
+ <div id="toast"><div role="status" id="notice"></div></div>
  <div id="actions"></div>
  <nav id="tabs" aria-label="Main"></nav>
 </div>
-<script src="config.js"></script><script src="store.js"></script><script src="links.js"></script><script src="card.js"></script><script src="app.js"></script>
+<script src="config.js"></script><script src="store.js"></script><script src="links.js"></script><script src="vendor/gsap.min.js"></script><script src="motion.js"></script><script src="sound.js"></script><script src="card.js"></script><script src="app.js"></script>
 </body></html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cafe Time on iPhone</title>
+<link rel="icon" href="assets/app/bean-48.png">
+<!-- The real app inside a drawn iPhone, for demos on a computer. Sizes are in iPhone points: a 402 × 874 screen,
+     14.5 of metal and black border, as on a 6.3-inch Pro. The app itself is untouched. -->
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:radial-gradient(60% 55% at 50% 42%,#fff9,transparent),linear-gradient(135deg,#d9d3fb,#f4e3f3 55%,#dcebfa)}
+.fit{position:absolute;left:50%;top:50%;width:431px;height:903px;margin:-451.5px 0 0 -215.5px;transform:scale(var(--fit,1))}
+/* Shadow: tight where the phone is close, wide and soft further out. */
+.fit:before{content:"";position:absolute;inset:14px 10px 0;border-radius:76px;box-shadow:0 2px 6px #1d123a4d,0 18px 30px -4px #2b1a6b4d,0 60px 90px -10px #2b1a6b59}
+
+/* Titanium band. The cone is the light rolling round the edge; the inset shadows give it thickness. */
+.metal{position:absolute;inset:0;border-radius:76.5px;background:conic-gradient(from 0deg at 50% 50%,#c9c3ba 0 4%,#8d877f 7%,#d9d4cc 9.5%,#b9b3ad 13%,#b3ada8 25%,#bcb6b0 37%,#8b8580 41%,#b5afa6 44%,#97918a 50%,#b5afa6 56%,#8b8580 59%,#b1aba2 63%,#c0bab5 75%,#c4beb5 87%,#f1ede7 90.5%,#989289 93.5%,#c9c3ba 97%);
+ box-shadow:inset 0 0 0 .5px #77726c,inset 0 0 .8px 1.5px #fffdfacc,inset 0 0 1.6px 2.6px #857f7a59;overflow:hidden}
+/* Antenna breaks: thin strips of polymer let into the metal. */
+.break{position:absolute;background:#7d7870;box-shadow:0 0 0 .4px #5d5952}
+.break.side{width:4.5px;height:5px}.break.end{width:5px;height:4.5px}
+/* Where metal meets glass. */
+.black{position:absolute;inset:4.6px;border-radius:72px;background:#040405;box-shadow:0 0 0 .7px #1b1917,inset 0 0 0 .8px #3a383b,inset 0 0 2.5px 1.6px #232226,inset 1.5px 2px 2px #ffffff1f}
+.screen{position:absolute;inset:14.5px;border-radius:62px;overflow:hidden;background:#000;isolation:isolate}
+iframe{display:block;width:402px;height:874px;border:0}
+
+/* Side keys sit behind the band and stick out a little. */
+.key{position:absolute;width:6px;border-radius:2.2px;background:linear-gradient(#55504a,#b8b2a9 5%,#a09a91 12%,#8f8981 88%,#c2bcb3 95%,#4b4741);box-shadow:inset 0 0 0 .5px #57534d}
+.key.l{left:-2.4px;box-shadow:inset .8px 0 .6px #efebe4b3,inset 0 0 0 .5px #57534d}
+.key.r{right:-2.4px;box-shadow:inset -.8px 0 .6px #efebe480,inset 0 0 0 .5px #57534d}
+.key.camera{right:-.7px;background:linear-gradient(#4b4741,#77726b 4%,#6b665f 96%,#3f3b36)}
+
+/* iOS furniture. Never takes a tap from the app. */
+.ios{position:absolute;inset:0;pointer-events:none;color:#000}
+.ios time{position:absolute;left:0;top:21px;width:138px;text-align:center;font:600 17px/22px -apple-system,"SF Pro Text",system-ui,sans-serif;font-variant-numeric:proportional-nums}
+.ios svg{position:absolute;right:33px;top:26px;width:78px;height:13px}
+.island{position:absolute;left:138px;top:14px;width:126px;height:37px;border-radius:19px;background:#000}
+.lens{position:absolute;right:11px;top:11.5px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#5a6fae 0 6%,transparent 17%),radial-gradient(circle at 64% 68%,#33285f 0 8%,transparent 26%),radial-gradient(#0b1024 0 36%,#080a12 48%,#12131a 62%,#070709 72%)}
+.home{position:absolute;left:131px;bottom:8px;width:140px;height:5px;border-radius:3px;background:#000}
+</style>
+<div class="fit">
+ <i class="key l" style="top:163px;height:33px"></i><i class="key l" style="top:229px;height:64px"></i><i class="key l" style="top:308px;height:64px"></i>
+ <i class="key r" style="top:268px;height:104px"></i><i class="key r camera" style="top:594px;height:88px"></i>
+ <div class="metal">
+  <i class="break side" style="left:0;top:92px"></i><i class="break side" style="right:0;top:92px"></i><i class="break side" style="left:0;bottom:92px"></i><i class="break side" style="right:0;bottom:92px"></i>
+  <i class="break end" style="top:0;right:92px"></i><i class="break end" style="bottom:0;left:92px"></i>
+ </div>
+ <div class="black"></div>
+ <div class="screen">
+  <iframe title="Cafe Time" allow="clipboard-write; web-share"></iframe>
+  <div class="ios" aria-hidden="true">
+   <time></time>
+   <div class="island"><i class="lens"></i></div>
+   <svg viewBox="0 0 78 13" fill="currentColor">
+    <rect x="0" y="8" width="3.2" height="4.3" rx="1"/><rect x="5.1" y="5.7" width="3.2" height="6.6" rx="1"/><rect x="10.2" y="3" width="3.2" height="9.3" rx="1"/><rect x="15.3" y="0" width="3.2" height="12.3" rx="1"/>
+    <g fill="none" stroke="currentColor" stroke-width="2.3"><path d="M26.2 4.6a10.4 10.4 0 0 1 14.6 0"/><path d="M29 7.7a6.4 6.4 0 0 1 9 0"/></g><path d="M33.5 12.5l-2.3-2.4a3.3 3.3 0 0 1 4.6 0z"/>
+    <rect x="49.5" y=".5" width="24" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".4"/><path d="M75 4.4v4.2a2.3 2.3 0 0 0 0-4.2z" opacity=".45"/><rect x="51" y="2" width="21" height="9" rx="2.5"/>
+   </svg>
+   <i class="home"></i>
+  </div>
+ </div>
+</div>
+<script>
+const frame=document.querySelector('iframe'),clock=document.querySelector('time')
+// On a real phone there is nothing to mock up.
+if(Math.min(screen.width,screen.height)<500)location.replace('./'+location.hash)
+else frame.src='./'+location.hash
+function fit(){document.querySelector('.fit').style.setProperty('--fit',Math.min(1,(innerHeight-56)/903,(innerWidth-40)/440))}
+addEventListener('resize',fit);fit()
+const tick=()=>{const d=new Date();clock.textContent=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')}
+tick();setInterval(tick,1000)
+// Tell the app how much room the island and home bar need, before it first paints.
+let seen
+function dress(){
+ const doc=frame.contentDocument
+ if(!doc?.head||doc.URL==='about:blank'||doc===seen)return
+ seen=doc
+ doc.documentElement.style.cssText='--safe-top:54px;--safe-bottom:24px;scrollbar-width:none'
+ const s=doc.createElement('style');s.textContent='*{scrollbar-width:none}';doc.head.append(s)
+}
+frame.addEventListener('load',dress)
+;(function early(){dress();if(!seen)requestAnimationFrame(early)})()
+</script>
+</html>
